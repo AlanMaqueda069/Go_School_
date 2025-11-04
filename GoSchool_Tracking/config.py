@@ -1,0 +1,7 @@
+MYSQL_HOST = "127.0.0.1"
+MYSQL_PORT = 3306
+MYSQL_USER = "root"
+MYSQL_PASSWORD = "Ranma1/2"
+MASTER_DB = "go_school_master"
+SECRET_KEY = "GoSchoolSecureKey2025"
+SOCKETIO_MESSAGE_QUEUE = None

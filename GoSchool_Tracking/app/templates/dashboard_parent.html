@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="text-xl font-semibold text-indigo-700">Padre — Panel</h2>
+<p class="text-sm text-gray-600">Visualiza el autobús en tiempo real y recibe notificaciones.</p>
+<div id="map" class="h-96 mt-4 rounded shadow"></div>
+<div class="bg-white p-4 rounded shadow mt-4">
+  <label>Escuchar ruta/DB: <span id="room">{{ session.get('db_name') }}</span></label>
+  <button id="joinBtn" class="px-3 py-1 bg-indigo-600 text-white rounded">Conectar</button>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script>
+const socket = io();
+const room = "{{ session.get('db_name') }}";
+let map = L.map('map').setView([20.6597,-103.3496], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+let marker = null;
+function notifyIfNear(lat, lon){
+  const parentLat = 20.6597, parentLon = -103.3496;
+  const R = 6371e3;
+  const toRad = a=> a * Math.PI/180;
+  const dLat = toRad(lat-parentLat), dLon = toRad(lon-parentLon);
+  const a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(toRad(parentLat))*Math.cos(toRad(lat))*Math.sin(dLon/2)*Math.sin(dLon/2);
+  const c = 2*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  const dist = R*c;
+  if(dist < 200){
+    if(Notification.permission === 'granted'){
+      new Notification('Go! School', {body:'El autobús está cerca ('+Math.round(dist)+' m)'});
+    }
+  }
+}
+document.getElementById('joinBtn').addEventListener('click', ()=>{
+  if(Notification.permission !== 'granted') Notification.requestPermission();
+  socket.emit('join', {room});
+});
+socket.on('location_broadcast', data=>{
+  const lat = parseFloat(data.lat), lon = parseFloat(data.lon);
+  if(marker) marker.setLatLng([lat, lon]); else marker = L.marker([lat, lon]).addTo(map);
+  map.setView([lat, lon], 15);
+  notifyIfNear(lat, lon);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bg-white rounded-3xl p-6 shadow grid grid-cols-1 md:grid-cols-2 gap-6">
+  <div>
+    <h1 class="text-2xl font-bold text-indigo-700">Go! School - Seguimiento</h1>
+    <p class="text-gray-600 mt-2">Crea una escuela o inicia sesión.</p>
+    <hr class="my-4"/>
+    <h2 class="font-semibold">Crear nueva escuela</h2>
+    <form id="createTenantForm" class="space-y-2">
+      <input id="tenant_name" class="w-full p-2 rounded border" placeholder="Nombre escuela"/>
+      <input id="admin_name" class="w-full p-2 rounded border" placeholder="Nombre admin"/>
+      <input id="admin_email" class="w-full p-2 rounded border" placeholder="Email admin"/>
+      <input id="admin_password" type="password" class="w-full p-2 rounded border" placeholder="Contraseña admin"/>
+      <button type="button" id="createBtn" class="px-4 py-2 bg-indigo-600 text-white rounded-full">Crear escuela</button>
+      <div id="createMsg" class="text-sm text-red-600"></div>
+    </form>
+  </div>
+  <div class="bg-indigo-50 p-4 rounded-2xl">
+    <h2 class="font-semibold">Iniciar sesión</h2>
+    <input id="email" class="w-full p-2 rounded border" placeholder="Email"/>
+    <input id="password" type="password" class="w-full p-2 rounded border mt-2" placeholder="Contraseña"/>
+    <select id="role" class="w-full p-2 rounded border mt-2"><option value="admin">Admin</option><option value="driver">Conductor</option><option value="parent">Padre</option></select>
+    <button id="loginBtn" class="w-full py-2 bg-indigo-600 text-white rounded-full mt-3">Entrar</button>
+    <div id="loginMsg" class="text-sm text-red-600 mt-2"></div>
+  </div>
+</div>
+<script>
+document.getElementById('createBtn').addEventListener('click', async ()=>{
+  const tenant_name = document.getElementById('tenant_name').value;
+  const admin_name = document.getElementById('admin_name').value;
+  const admin_email = document.getElementById('admin_email').value;
+  const admin_password = document.getElementById('admin_password').value;
+  const res = await fetch('/api/create_tenant', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({tenant_name, admin_name, admin_email, admin_password})});
+  const data = await res.json();
+  if(res.ok) { document.getElementById('createMsg').textContent = 'Escuela creada. Inicia sesión.'; } else { document.getElementById('createMsg').textContent = data.error || 'Error'; }
+});
+document.getElementById('loginBtn').addEventListener('click', async ()=>{
+  const email = document.getElementById('email').value; const password = document.getElementById('password').value;
+  const res = await fetch('/api/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email,password})});
+  const data = await res.json();
+  if(res.ok){ window.location='/dashboard'; } else { document.getElementById('loginMsg').textContent = data.error || 'Error'; }
+});
+</script>
+{% endblock %}

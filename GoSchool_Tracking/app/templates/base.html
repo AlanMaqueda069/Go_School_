@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>GoSchool Tracking</title><link rel="icon" href="/static/img/go_logo.png"/><script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" href="/static/css/style.css"/></head>
+<body class="bg-gradient-to-b from-indigo-50 to-white min-h-screen">
+  <header class="p-4 bg-white shadow"><div class="max-w-4xl mx-auto flex items-center justify-between"><img src="/static/img/go_logo.png" class="w-32"/>{% if user %}<div class="text-sm">Hola, {{ user.name }} · <a href='/logout'>Salir</a></div>{% endif %}</div></header>
+  <main class="max-w-4xl mx-auto p-6">{% block content %}{% endblock %}</main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+</body>
+</html>
